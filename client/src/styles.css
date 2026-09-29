@@ -1,0 +1,67 @@
+body {
+  margin: 0;
+  background: #f6f7f9;
+  color: #1b242c;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.event-shell {
+  display: grid;
+  gap: 36px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  margin: 0 auto;
+  max-width: 1120px;
+  padding: 48px 28px;
+}
+
+.event {
+  align-content: center;
+  background: linear-gradient(135deg, #1f3a44, #6f8b7b);
+  border-radius: 8px;
+  color: #ffffff;
+  display: grid;
+  min-height: 460px;
+  padding: 48px;
+}
+
+.event h1 {
+  font-size: 56px;
+  line-height: 1;
+  margin: 0 0 18px;
+}
+
+.date {
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.booking {
+  background: #ffffff;
+  border: 1px solid #d8dee6;
+  border-radius: 8px;
+  display: grid;
+  gap: 16px;
+  height: fit-content;
+  padding: 22px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+}
+
+button,
+select,
+input {
+  border: 1px solid #aeb8c2;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.success {
+  color: #17623d;
+}
+
+.notice {
+  color: #7a4b00;
+}

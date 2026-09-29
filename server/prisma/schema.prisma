@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  WAITLISTED
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  events    Event[]   @relation("OrganizerEvents")
+  bookings  Booking[]
+  waitlist  WaitlistEntry[]
+  createdAt DateTime  @default(now())
+}
+
+model Event {
+  id          String       @id @default(cuid())
+  organizerId String
+  organizer   User         @relation("OrganizerEvents", fields: [organizerId], references: [id])
+  slug        String       @unique
+  title       String
+  description String
+  startsAt    DateTime
+  location    String
+  ticketTypes TicketType[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model TicketType {
+  id        String          @id @default(cuid())
+  eventId   String
+  event     Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name      String
+  priceCents Int
+  capacity  Int
+  soldCount Int             @default(0)
+  perUserLimit Int          @default(4)
+  bookings  Booking[]
+  waitlist  WaitlistEntry[]
+
+  @@index([eventId])
+}
+
+model Booking {
+  id           String        @id @default(cuid())
+  attendeeId   String
+  attendee     User          @relation(fields: [attendeeId], references: [id])
+  ticketTypeId String
+  ticketType   TicketType    @relation(fields: [ticketTypeId], references: [id])
+  quantity     Int
+  status       BookingStatus @default(CONFIRMED)
+  tickets      Ticket[]
+  createdAt    DateTime      @default(now())
+
+  @@index([attendeeId, ticketTypeId])
+}
+
+model Ticket {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  qrPayload String   @unique
+  qrDataUrl String
+  checkedInAt DateTime?
+  createdAt DateTime @default(now())
+}
+
+model WaitlistEntry {
+  id           String     @id @default(cuid())
+  attendeeId   String
+  attendee     User       @relation(fields: [attendeeId], references: [id])
+  ticketTypeId String
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade)
+  quantity     Int
+  promotedAt   DateTime?
+  createdAt    DateTime   @default(now())
+
+  @@index([ticketTypeId, promotedAt, createdAt])
+}
+
+model EmailOutbox {
+  id        String      @id @default(cuid())
+  to        String
+  subject   String
+  html      String
+  status    EmailStatus @default(PENDING)
+  attempts  Int         @default(0)
+  createdAt DateTime    @default(now())
+  sentAt    DateTime?
+}

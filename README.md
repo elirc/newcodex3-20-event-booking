@@ -7,6 +7,6 @@ Enterprise patterns demonstrated:
 - Concurrent booking safety using `SELECT ... FOR UPDATE`.
 - QR-code ticket payload generation.
 - Transactional email dispatch boundary.
-- Waitlist promotion job when tickets are cancelled or capacity opens.
+- Waitlist promotion job, triggered manually via `POST /api/jobs/waitlist/:ticketTypeId` (cancellation does not trigger it yet).
 
 The booking transaction only locks the ticket type row long enough to allocate inventory and create tickets. Email work is deferred so external providers cannot hold database locks open.
